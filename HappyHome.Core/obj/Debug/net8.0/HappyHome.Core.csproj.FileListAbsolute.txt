@@ -21,3 +21,15 @@ C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Core\obj\Debug\net8.0\H
 C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Core\obj\Debug\net8.0\refint\HappyHome.Core.dll
 C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.pdb
 C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Core\obj\Debug\net8.0\ref\HappyHome.Core.dll
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\bin\Debug\net8.0\HappyHome.Core.deps.json
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\bin\Debug\net8.0\HappyHome.Core.dll
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\bin\Debug\net8.0\HappyHome.Core.pdb
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.AssemblyInfoInputs.cache
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.AssemblyInfo.cs
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.csproj.CoreCompileInputs.cache
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.sourcelink.json
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.dll
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\refint\HappyHome.Core.dll
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\HappyHome.Core.pdb
+c:\Users\kenne\Documents\Kod\AI kurs\HappyHome2\HappyHome.Core\obj\Debug\net8.0\ref\HappyHome.Core.dll
