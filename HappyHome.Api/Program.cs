@@ -1,5 +1,7 @@
 using System.Text;
 using HappyHome.Api.Auth;
+using HappyHome.Api.Services;
+using HappyHome.Core.Interfaces;
 using HappyHome.Infrastructure;
 using HappyHome.Infrastructure.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -24,6 +26,7 @@ builder.Services.AddDbContext<HappyHomeDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("HappyHome")));
 
 builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddScoped<IAiDiagnosService, StubAiDiagnosService>();
 
 // CORS-policy: tillåt React-appen att prata med API:et. Vi pinpoint:ar exakta
 // origins i stället för AllowAnyOrigin() — det senare bryter mot säkerhetsbest
