@@ -1,0 +1,58 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+bin/
+obj/
+out/
+
+# .NET
+*.dll
+*.exe
+*.pdb
+*.nupkg
+project.lock.json
+
+# Logs
+*.log
+logs/
+
+# Test results
+TestResults/
+TestReport/
+
+# EF Core migrations snapshot (keep migrations, ignore auto-generated tools config if needed)
+# Uncomment below if you want to ignore tool manifests:
+# .config/dotnet-tools.json
+
+# Node / React
+node_modules/
+dist/
+.pnp
+.pnp.js
+
+# Vite
+HappyHome.Web/.vite/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+appsettings.Local.json
+appsettings.Secrets.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Rider / JetBrains
+.idea/
+
+# Coverage
+coverage/
+*.opencover.xml
+*.cobertura.xml

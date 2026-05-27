@@ -102,6 +102,43 @@ namespace HappyHome.Infrastructure.Migrations
                     b.ToTable("Bokningar");
                 });
 
+            modelBuilder.Entity("HappyHome.Core.Models.DiagnosForslag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Diagnos")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("KonsultationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Motivering")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Rekommendation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Sannolikhet")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Skapad")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KonsultationId");
+
+                    b.ToTable("DiagnosForslag");
+                });
+
             modelBuilder.Entity("HappyHome.Core.Models.Klient", b =>
                 {
                     b.Property<int>("Id")
@@ -321,6 +358,17 @@ namespace HappyHome.Infrastructure.Migrations
                     b.Navigation("Klient");
 
                     b.Navigation("Tidslucka");
+                });
+
+            modelBuilder.Entity("HappyHome.Core.Models.DiagnosForslag", b =>
+                {
+                    b.HasOne("HappyHome.Core.Models.Konsultation", "Konsultation")
+                        .WithMany()
+                        .HasForeignKey("KonsultationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Konsultation");
                 });
 
             modelBuilder.Entity("HappyHome.Core.Models.Konsultation", b =>

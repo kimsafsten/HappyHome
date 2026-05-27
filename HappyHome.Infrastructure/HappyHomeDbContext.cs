@@ -15,6 +15,7 @@ public class HappyHomeDbContext : DbContext
     public DbSet<Tidslucka> Tidsluckor => Set<Tidslucka>();
     public DbSet<Bokning> Bokningar => Set<Bokning>();
     public DbSet<Användare> Användare => Set<Användare>();
+    public DbSet<DiagnosForslag> DiagnosForslag => Set<DiagnosForslag>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -123,6 +124,17 @@ public class HappyHomeDbContext : DbContext
                 .OnDelete(DeleteBehavior.SetNull);
 
             e.HasIndex(k => k.BokningId).IsUnique();
+        });
+
+        modelBuilder.Entity<DiagnosForslag>(e =>
+        {
+            e.Property(d => d.Diagnos).IsRequired().HasMaxLength(200);
+            e.Property(d => d.Motivering).IsRequired().HasMaxLength(500);
+
+            e.HasOne(d => d.Konsultation)
+                .WithMany()
+                .HasForeignKey(d => d.KonsultationId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

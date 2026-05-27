@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj": {}
+    "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj": {}
   },
   "projects": {
-    "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj": {
+    "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj",
+        "projectUniqueName": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj",
         "projectName": "HappyHome.Core",
-        "projectPath": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj",
-        "packagesPath": "C:\\Users\\kissl\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Core\\obj\\",
+        "projectPath": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj",
+        "packagesPath": "C:\\Users\\kenne\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\kissl\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\kenne\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -26,7 +26,6 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -66,24 +65,24 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj": {
+    "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj",
+        "projectUniqueName": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj",
         "projectName": "HappyHome.Infrastructure",
-        "projectPath": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj",
-        "packagesPath": "C:\\Users\\kissl\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Infrastructure\\obj\\",
+        "projectPath": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Infrastructure\\HappyHome.Infrastructure.csproj",
+        "packagesPath": "C:\\Users\\kenne\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\kissl\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\kenne\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -92,15 +91,14 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj": {
-                "projectPath": "C:\\Users\\kissl\\OneDrive\\Skrivbord\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj"
+              "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj": {
+                "projectPath": "C:\\Users\\kenne\\Documents\\Kod\\AI kurs\\HappyHome\\HappyHome.Core\\HappyHome.Core.csproj"
               }
             }
           }
@@ -156,7 +154,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

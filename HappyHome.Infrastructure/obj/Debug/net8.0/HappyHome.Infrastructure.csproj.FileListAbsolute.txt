@@ -15,3 +15,21 @@ C:\Users\kissl\OneDrive\Skrivbord\HappyHome\HappyHome.Infrastructure\obj\Debug\n
 C:\Users\kissl\OneDrive\Skrivbord\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.pdb
 C:\Users\kissl\OneDrive\Skrivbord\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.genruntimeconfig.cache
 C:\Users\kissl\OneDrive\Skrivbord\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\ref\HappyHome.Infrastructure.dll
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\bin\Debug\net8.0\HappyHome.Infrastructure.deps.json
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\bin\Debug\net8.0\HappyHome.Infrastructure.runtimeconfig.json
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\bin\Debug\net8.0\HappyHome.Infrastructure.dll
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\bin\Debug\net8.0\HappyHome.Infrastructure.pdb
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\bin\Debug\net8.0\HappyHome.Core.dll
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\bin\Debug\net8.0\HappyHome.Core.pdb
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.AssemblyInfo.cs
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.sourcelink.json
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHom.2CA6F123.Up2Date
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.dll
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\refint\HappyHome.Infrastructure.dll
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.pdb
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\HappyHome.Infrastructure.genruntimeconfig.cache
+C:\Users\kenne\Documents\Kod\AI kurs\HappyHome\HappyHome.Infrastructure\obj\Debug\net8.0\ref\HappyHome.Infrastructure.dll
