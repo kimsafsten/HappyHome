@@ -21,12 +21,13 @@ En psykiatri- och terapiklinik. Systemet hanterar klienter, terapeuter, bokninga
 ```
 HappyHome/
   HappyHome.sln
-  HappyHome.Api/             → Web API, controllers, Program.cs, AuthController, JwtTokenService
-  HappyHome.Core/            → Domänmodeller, enums, interfaces (inkl. Användare + AnvändarRoll)
+  HappyHome.Api/             → Web API, controllers, Program.cs, AuthController, JwtTokenService, StubAiDiagnosService
+  HappyHome.Api/Controllers/KonsultationController.cs  → GET/POST diagnosforslag (AI-stöd)
+  HappyHome.Core/            → Domänmodeller, enums, interfaces (IAiDiagnosService, DiagnosForslagResultat)
   HappyHome.Infrastructure/  → DbContext, migrationer, seed (inkl. testanvändare)
   HappyHome.Web/             → React-frontend (Vite)
     src/
-      api/         → axios-klient + en modul per resurs (auth, klient, terapeut, bokning, tidslucka)
+      api/         → axios-klient + en modul per resurs (auth, klient, terapeut, bokning, tidslucka, diagnosforslag)
       components/  → Layout, ProtectedRoute
       context/     → AuthContext (login, logout, token, user)
       hooks/       → custom hooks (tomt så länge)
@@ -164,6 +165,21 @@ Journal         → många JournalLogg
 | 2A.1 — Affärsregeltester | xUnit-tester som dokumenterar reglerna + HTML-täckningsrapport via `run-tests.ps1` | Klar |
 | 2B — React-frontend + JWT-auth | Vite/React-app, Användare-tabell, AuthController, ProtectedRoute, sidor för klient/terapeut/admin | Klar |
 | 2C — AI Journal | AI-utkast till journalanteckningar, terapeutens godkännandeflöde, journalmodul | Kommande |
+| 2D — AI-diagnos (stub) | `IAiDiagnosService`, GET/POST diagnosforslag, `diagnosforslag.js` i React | Klar |
+
+---
+
+## API — AI-diagnosförslag
+
+- **Endpoints:** `GET` och `POST /api/konsultationer/{id}/diagnosforslag`
+- **Controller:** `KonsultationController` (`HappyHome.Api/Controllers/KonsultationController.cs`)
+- **Auktorisering:** `[Authorize(Roles = "Terapeut,Admin")]` på action; klassen har `[Authorize]`.
+- **GET:** Alla `DiagnosForslag` för konsultationen, sorterade på `Sannolikhet` fallande. Tom lista (200) om inga finns — inte 404.
+- **POST — flöde:** Hämta konsultation (`FindAsync`, ingen `Include` av klient) → 404 om saknas → `IAiDiagnosService.GenereraForslagAsync(konsultation.Typ, Symptom, Bakgrund)` → mappa tre `DiagnosForslagResultat` till `DiagnosForslag` → `AddRange` + `SaveChangesAsync` → returnera `DiagnosForslagSvar` (JSON).
+- **React (`src/api/diagnosforslag.js`):** `hämtaDiagnosforslag(konsultationId)` → GET; `genereraDiagnosforslag(konsultationId)` → POST utan body. JWT via `client.js`-interceptorn.
+- **Mappning resultat → entitet:** `Diagnos`, `Sannolikhet`, `Motivering` 1:1; `KonsultationId` = route-`id`; `Rekommendation` = `null` (finns inte i DTO än); `Skapad` = `DateTime.UtcNow`.
+- **Svar (ingen PII):** `DiagnosForslagSvar` — `Id`, `KonsultationId`, `Diagnos`, `Sannolikhet`, `Motivering`, `Rekommendation`, `Skapad`. Inget personnummer, klientnamn eller navigation till `Klient`.
+- **Implementation:** `StubAiDiagnosService` (Scoped i `Program.cs`) returnerar tre fördefinierade förslag per `TerapiTyp` (`konsultation.Typ`). Byt implementation när riktigt AI-API ska användas — alltid server-side.
 
 ---
 
@@ -265,6 +281,8 @@ dotnet test
 - Alla skarpa controllers är `[Authorize]` på klassnivå.
 - `[Authorize(Roles = "Admin")]` på terapeut-CRUD.
 - `[Authorize(Roles = "Admin,Terapeut")]` på skapa/ta bort tidsluckor.
+- `[Authorize(Roles = "Terapeut,Admin")]` på GET/POST `/api/konsultationer/{id}/diagnosforslag`.
+- Swagger: JWT **Authorize** i `Program.cs` (`AddSecurityDefinition` + `AddSecurityRequirement` för Bearer).
 - `DevController` är `[AllowAnonymous]` men returnerar `404` utanför `Development`/`Testing`.
 - Tester använder `HappyHomeApiFactory.CreateSeededClient()` som loggar in som admin via `/api/Auth/login` och pre-injicerar Bearer-token i `HttpClient`.
 
@@ -273,7 +291,7 @@ dotnet test
 - **AuthContext** lagrar token i `localStorage`, validerar mot `/me` vid mount, exponerar `login`/`logout`/`user`/`token`.
 - **Axios-interceptor** auto-injicerar `Authorization: Bearer <token>`. 401-svar rensar inloggningen och redirectar till `/login`.
 - **ProtectedRoute** redirectar oinloggade till `/login`, fel roll till `/no-access`.
-- **AI-anrop** i `Konsultation.jsx` och `AiDiagnos.jsx` är stub:ade — ingen patientdata lämnar maskinen i nuvarande steg. Verklig AI-integration ska ske server-side, aldrig från React direkt.
+- **AI-diagnos:** `diagnosforslag.js` anropar backend GET/POST (stub via `IAiDiagnosService`). `AiDiagnos.jsx` hämtar via `useQuery` (`konsultationId` default `1`), visar tre kort (diagnos, sannolikhets-badge, motivering), disclaimer, laddning/fel; ”Generera förslag” anropar POST + `invalidateQueries`. `Konsultation.jsx`: knapp ”Hämta AI-förslag” efter symptom/bakgrund → `genereraDiagnosforslag` (demo `konsultationId` 1) → befintlig `diagnoser`-lista. Patientdata ska aldrig skickas till externa AI-API:er från webbläsaren.
 
 ### Köra utvecklingsmiljön
 ```powershell
