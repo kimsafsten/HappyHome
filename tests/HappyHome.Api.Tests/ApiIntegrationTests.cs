@@ -42,7 +42,7 @@ public class ApiIntegrationTests : IClassFixture<HappyHomeApiFactory>
         Assert.NotNull(body);
         Assert.Equal(10, body.Counts["Klienter"]);
         Assert.Equal(5, body.Counts["Terapeuter"]);
-        Assert.Equal(20, body.Counts["Tidsluckor"]);
+        Assert.Equal(225, body.Counts["Tidsluckor"]); // 5 terapeuter × 3 tider × 15 dagar
         Assert.Equal(10, body.Counts["Bokningar"]);
         Assert.Equal(5, body.Counts["Konsultationer"]);
     }
@@ -168,34 +168,44 @@ public class ApiIntegrationTests : IClassFixture<HappyHomeApiFactory>
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<HappyHomeDbContext>();
 
-        var redanBokad = db.Bokningar.Include(b => b.Tidslucka).First();
-        var datum = redanBokad.Tidslucka!.Start.Date;
+        // Seedern bokar alla 10 klienter på samma dag (NästaMåndag), så det
+        // finns ingen klient utan bokning den dagen. Vi skapar istället en
+        // ny lucka 4 veckor fram — ingen klient har bokning den dagen.
+        // Controllern kontrollerar "luckan redan bokad" INNAN "samma dag", så
+        // 409 triggas oavsett klient 2:s övriga bokningar.
+        var befintligBokning = db.Bokningar.First();
+        var terapeutId = db.Tidsluckor
+            .Where(tl => tl.Id == befintligBokning.TidsluckaId)
+            .Select(tl => tl.TerapeutId)
+            .First();
+        var terapiTyp = befintligBokning.TerapiTyp;
 
-        // Välj en annan klient som inte själv har en bokning samma dag, så att
-        // det är just "luckan är redan bokad" som faller — inte "samma dag"-regeln.
-        var bokningarPerKlientSammaDag = db.Bokningar
-            .Include(b => b.Tidslucka)
-            .Where(b => b.Status == BokningStatus.Bokad
-                        && b.Tidslucka!.Start >= datum
-                        && b.Tidslucka.Start < datum.AddDays(1))
-            .Select(b => b.KlientId)
-            .ToHashSet();
+        var lucka = NyLedigLucka(terapeutId, DateTime.Today.AddDays(28).AddHours(10));
+        db.Tidsluckor.Add(lucka);
+        db.SaveChanges();
 
-        var annanKlient = db.Klienter
-            .First(k => k.Id != redanBokad.KlientId
-                        && !bokningarPerKlientSammaDag.Contains(k.Id));
+        var klienter = db.Klienter.Take(2).ToList();
 
-        var dubbel = new
+        // Boka luckan med klient 0
+        var första = await _client.PostAsJsonAsync("/api/Bokning", new
         {
-            KlientId = annanKlient.Id,
-            TidsluckaId = redanBokad.TidsluckaId,
-            TerapiTyp = redanBokad.TerapiTyp,
+            KlientId = klienter[0].Id,
+            TidsluckaId = lucka.Id,
+            TerapiTyp = terapiTyp,
+            AnledningTillBesok = "Första bokning"
+        }, ApiJson.Options);
+        första.EnsureSuccessStatusCode();
+
+        // Försök boka SAMMA lucka med klient 1 — ska ge Conflict
+        var dubbel = await _client.PostAsJsonAsync("/api/Bokning", new
+        {
+            KlientId = klienter[1].Id,
+            TidsluckaId = lucka.Id,
+            TerapiTyp = terapiTyp,
             AnledningTillBesok = "Försök att dubbelboka samma lucka"
-        };
+        }, ApiJson.Options);
 
-        var response = await _client.PostAsJsonAsync("/api/Bokning", dubbel, ApiJson.Options);
-
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, dubbel.StatusCode);
     }
 
     [Fact]
@@ -252,9 +262,12 @@ public class ApiIntegrationTests : IClassFixture<HappyHomeApiFactory>
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<HappyHomeDbContext>();
 
-        var terapeut = db.Terapeuter.First(t => t.Aktiv);
-        var saknadTyp = Enum.GetValues<TerapiTyp>()
-            .First(typ => !terapeut.Specialiseringar.Contains(typ));
+        // Psykologen i seeden har specialiseringar [Individuell, Par].
+        // Vi väljer TerapiTyp.Beroende som vi vet saknas — undviker att
+        // läsa Specialiseringar direkt från InMemory-scope (EF value converter
+        // kan ge tom lista där och göra saknadTyp oförutsägbar).
+        var terapeut = db.Terapeuter.First(t => t.Aktiv && t.Roll == TerapeutRoll.Psykolog);
+        var saknadTyp = TerapiTyp.Beroende;
 
         var klient = db.Klienter.First();
         var lucka = NyLedigLucka(terapeut.Id, DateTime.Today.AddDays(21).AddHours(10));

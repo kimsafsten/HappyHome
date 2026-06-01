@@ -56,6 +56,12 @@ builder.Services.AddDbContext<HappyHomeDbContext>(opt =>
 
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IAiDiagnosService, StubAiDiagnosService>();
+builder.Services.AddScoped<IBokningService, BokningService>();
+builder.Services.AddScoped<IKlientService, KlientService>();
+builder.Services.AddScoped<ITerapeutService, TerapeutService>();
+builder.Services.AddScoped<ITidsluckaService, TidsluckaService>();
+builder.Services.AddScoped<IKonsultationService, KonsultationService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // CORS-policy: tillåt React-appen att prata med API:et. Vi pinpoint:ar exakta
 // origins i stället för AllowAnyOrigin() — det senare bryter mot säkerhetsbest
@@ -108,7 +114,8 @@ if (app.Environment.IsDevelopment())
 if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
     app.UseHttpsRedirection();
 
-// Ordningen är avgörande: CORS → Authentication → Authorization → Endpoints.
+// Ordningen är avgörande: Performance → CORS → Authentication → Authorization → Endpoints.
+app.UseMiddleware<HappyHome.Api.Middleware.PerformanceMiddleware>();
 app.UseCors(corsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
