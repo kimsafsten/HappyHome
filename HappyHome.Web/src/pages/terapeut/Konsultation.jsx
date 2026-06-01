@@ -1,36 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { genereraDiagnosforslag } from '../../api/diagnosforslag';
 import { klientApi } from '../../api/klient';
-
-// AI-anropen är stub:ade i demon — vi har ingen Claude API-nyckel hookad in
-// ännu. Det gör att studenterna kan resonera kring etiken utan att riktig
-// patientdata skickas iväg. Stubbarna returnerar trovärdig men fast text.
-const aiDiagnosStub = (symptom) => [
-  {
-    diagnos: 'Generaliserat ångestsyndrom (GAD)',
-    sannolikhet: 67,
-    motivering: 'Långvarig oro, sömnstörning och kroppsliga symptom återkommer i beskrivningen.',
-    rekommendation: 'KBT med ångestfokus, 8–12 sessioner.',
-  },
-  {
-    diagnos: 'Anpassningsstörning',
-    sannolikhet: 22,
-    motivering: 'Symptomdebut sammanfaller med livsförändring; reaktionen kan vara tidsbegränsad.',
-    rekommendation: 'Stödsamtal och uppföljning om 4 veckor.',
-  },
-  {
-    diagnos: 'Depressiv episod (lindrig)',
-    sannolikhet: 11,
-    motivering: 'Nedstämdhet nämns men kärnsymptomen är begränsade enligt anamnesen.',
-    rekommendation: 'Återbesök för fördjupad bedömning.',
-  },
-];
 
 const aiJournalUtkast = (symptom, bakgrund) =>
   `Klienten beskriver ${symptom?.slice(0, 80) || '...'}. Bakgrunden präglas av ${
     bakgrund?.slice(0, 80) || '...'
   }. Bedömning: behov av strukturerad uppföljning; psykoedukation om sömn och andningsövningar inleds vid nästa möte. Plan: 6 sessioner KBT med fokus på exponering och beteendeaktivering.`;
+
+// Demo: routen bär klientId; backend kräver konsultations-id (seed: 1–5).
+const KONSULTATION_ID_DEMO = 1;
 
 export default function Konsultation() {
   const { bokningId: klientId } = useParams();
@@ -46,6 +26,27 @@ export default function Konsultation() {
   const [diagnoser, setDiagnoser] = useState(null);
   const [utkast, setUtkast] = useState('');
   const [signerad, setSignerad] = useState(false);
+  const [hämtarFörslag, setHämtarFörslag] = useState(false);
+  const [aiFörslagFel, setAiFörslagFel] = useState(null);
+
+  const hämtaAiFörslag = async () => {
+    setAiFörslagFel(null);
+    setHämtarFörslag(true);
+    try {
+      const result = await genereraDiagnosforslag(KONSULTATION_ID_DEMO);
+      setDiagnoser(
+        [...result].sort((a, b) => b.sannolikhet - a.sannolikhet),
+      );
+    } catch (err) {
+      setAiFörslagFel(
+        err.response?.data?.message ||
+          err.message ||
+          'Kunde inte hämta AI-förslag.',
+      );
+    } finally {
+      setHämtarFörslag(false);
+    }
+  };
 
   return (
     <div className="space-y-5 max-w-4xl">
@@ -85,6 +86,20 @@ export default function Konsultation() {
         </label>
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={hämtaAiFörslag}
+          className="px-4 py-2 rounded-md border border-happy text-happy hover:bg-happy-light disabled:opacity-60"
+          disabled={signerad || hämtarFörslag}
+        >
+          {hämtarFörslag ? 'Hämtar...' : 'Hämta AI-förslag'}
+        </button>
+        {aiFörslagFel && (
+          <span className="text-sm text-red-700">{aiFörslagFel}</span>
+        )}
+      </div>
+
       <label className="block max-w-xs">
         <span className="text-sm font-medium text-happy-ink">Anteckningstyp</span>
         <select
@@ -102,13 +117,6 @@ export default function Konsultation() {
       </label>
 
       <div className="flex flex-wrap gap-3">
-        <button
-          onClick={() => setDiagnoser(aiDiagnosStub(symptom))}
-          className="px-4 py-2 rounded-md border border-happy text-happy hover:bg-happy-light"
-          disabled={signerad || !symptom}
-        >
-          Generera AI-diagnosförslag
-        </button>
         <button
           onClick={() => setUtkast(aiJournalUtkast(symptom, bakgrund))}
           className="px-4 py-2 rounded-md border border-happy text-happy hover:bg-happy-light"
@@ -128,17 +136,19 @@ export default function Konsultation() {
       {diagnoser && (
         <div className="rounded-xl border border-happy-light bg-white p-4">
           <div className="text-sm text-happy-ink/60 mb-2">
-            AI-genererade förslag — terapeuten beslutar alltid. (Demo: svaret är stub:at, ingen data skickas externt.)
+            AI-genererade förslag — terapeuten beslutar alltid.
           </div>
           <ul className="space-y-3">
             {diagnoser.map((d) => (
-              <li key={d.diagnos} className="border-l-4 border-happy pl-3">
+              <li key={d.id ?? d.diagnos} className="border-l-4 border-happy pl-3">
                 <div className="flex items-baseline justify-between">
                   <div className="font-medium text-happy-ink">{d.diagnos}</div>
                   <div className="text-sm text-happy">{d.sannolikhet}%</div>
                 </div>
                 <div className="text-sm text-happy-ink/70">{d.motivering}</div>
-                <div className="text-sm text-happy-ink/70 italic">{d.rekommendation}</div>
+                {d.rekommendation && (
+                  <div className="text-sm text-happy-ink/70 italic">{d.rekommendation}</div>
+                )}
               </li>
             ))}
           </ul>

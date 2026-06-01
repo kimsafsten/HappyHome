@@ -25,6 +25,22 @@ public class TerapeutController : ControllerBase
         return t is null ? NotFound() : t;
     }
 
+    [HttpGet("specialisering/{terapiTyp}")]
+    public async Task<ActionResult<IEnumerable<Terapeut>>> GetBySpecialisering(string terapiTyp)
+    {
+        // Försöker parsa terapiTyp-strängen till enum
+        if (!Enum.TryParse<HappyHome.Core.Enums.TerapiTyp>(terapiTyp, ignoreCase: true, out var typ))
+            return BadRequest($"Ogiltig terapityp: {terapiTyp}");
+
+        // Hämta enbart aktiva terapeuter som har denna specialisering
+        var terapeuter = await _db.Terapeuter
+            .AsNoTracking()
+            .Where(t => t.Aktiv && t.Specialiseringar.Contains(typ))
+            .ToListAsync();
+
+        return terapeuter;
+    }
+
     [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<ActionResult<Terapeut>> Skapa(Terapeut terapeut)

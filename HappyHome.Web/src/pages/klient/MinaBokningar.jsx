@@ -64,6 +64,11 @@ export default function MinaBokningar() {
               </div>
               <div className="text-sm text-happy-ink/60">
                 {b.terapiTyp}
+                {b.tidslucka?.terapeut && (
+                  <span className="ml-1">
+                    hos {b.tidslucka.terapeut.förnamn} {b.tidslucka.terapeut.efternamn}
+                  </span>
+                )}
                 {b.anledningTillBesok && (
                   <span className="ml-2 italic">"{b.anledningTillBesok}"</span>
                 )}

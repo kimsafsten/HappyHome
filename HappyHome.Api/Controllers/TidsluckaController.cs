@@ -15,6 +15,21 @@ public class TidsluckaController : ControllerBase
     private readonly HappyHomeDbContext _db;
     public TidsluckaController(HappyHomeDbContext db) => _db = db;
 
+    [HttpGet("lediga-dagar/{terapeutId:int}")]
+    public async Task<ActionResult<IEnumerable<string>>> LedigaDagar(int terapeutId)
+    {
+        var nu = DateTime.UtcNow.Date;
+        var dagar = await _db.Tidsluckor.AsNoTracking()
+            .Where(tl => tl.TerapeutId == terapeutId
+                         && tl.Status == TidsluckaStatus.Ledig
+                         && tl.Start >= nu)
+            .Select(tl => tl.Start.Date)
+            .Distinct()
+            .OrderBy(d => d)
+            .ToListAsync();
+        return dagar.Select(d => d.ToString("yyyy-MM-dd")).ToList();
+    }
+
     [HttpGet("tillgangliga")]
     [HttpGet("lediga")]
     public async Task<ActionResult<IEnumerable<Tidslucka>>> Tillgangliga(

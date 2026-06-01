@@ -15,13 +15,11 @@ const terapiTyper = [
   { typ: 'Beroende', beskrivning: 'Specialiserade samtal kring beroende.' },
 ];
 
-const iDag = () => new Date().toISOString().slice(0, 10);
-
 export default function Boka() {
   const [steg, setSteg] = useState(1);
   const [valdTyp, setValdTyp] = useState(null);
   const [valdTerapeut, setValdTerapeut] = useState(null);
-  const [valtDatum, setValtDatum] = useState(iDag());
+  const [valtDatum, setValtDatum] = useState(null);
   const [valdLucka, setValdLucka] = useState(null);
   const [anledning, setAnledning] = useState('');
 
@@ -39,6 +37,12 @@ export default function Boka() {
     t.specialiseringar?.includes(valdTyp),
   );
 
+  const { data: ledigaDagar = [], isLoading: laddarDagar } = useQuery({
+    queryKey: ['lediga-dagar', valdTerapeut?.id],
+    queryFn: () => tidsluckaApi.ledigaDagar(valdTerapeut.id),
+    enabled: steg >= 3 && !!valdTerapeut,
+  });
+
   const { data: luckor = [], isLoading: laddarLuckor } = useQuery({
     queryKey: ['lediga', valdTerapeut?.id, valtDatum],
     queryFn: () => tidsluckaApi.lediga(valdTerapeut.id, valtDatum),
@@ -53,9 +57,9 @@ export default function Boka() {
         terapiTyp: valdTyp,
         anledningTillBesok: anledning,
       }),
-    onSuccess: () => {
+    onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['bokningar', user.klientId] });
-      navigate('/mina-bokningar');
+      navigate(`/bokning-bekraftad/${data.id}`);
     },
   });
 
@@ -130,44 +134,65 @@ export default function Boka() {
       {steg >= 3 && valdTerapeut && (
         <div className={`${stepBox} ${active(3)}`}>
           <h2 className="font-medium text-happy-ink mb-3">3. Välj tid</h2>
-          <input
-            type="date"
-            value={valtDatum}
-            min={iDag()}
-            onChange={(e) => {
-              setValtDatum(e.target.value);
-              setValdLucka(null);
-            }}
-            className="mb-3 rounded-md border border-happy-light px-3 py-2"
-          />
-          {laddarLuckor ? (
-            <p className="text-sm text-happy-ink/60">Laddar…</p>
-          ) : luckor.length === 0 ? (
+          {laddarDagar ? (
+            <p className="text-sm text-happy-ink/60">Laddar tillgängliga dagar…</p>
+          ) : ledigaDagar.length === 0 ? (
             <p className="text-sm text-happy-ink/60">
-              Inga lediga tider hos {valdTerapeut.förnamn} den dagen.
+              Inga lediga tider hos {valdTerapeut.förnamn} just nu.
             </p>
           ) : (
-            <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
-              {luckor.map((l) => (
-                <button
-                  key={l.id}
-                  onClick={() => {
-                    setValdLucka(l);
-                    setSteg(4);
-                  }}
-                  className={`text-sm py-2 rounded-md border ${
-                    valdLucka?.id === l.id
-                      ? 'border-happy bg-happy-light'
-                      : 'border-happy-light hover:bg-happy-light/50'
-                  }`}
-                >
-                  {new Date(l.start).toLocaleTimeString('sv-SE', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {ledigaDagar.map((dag) => (
+                  <button
+                    key={dag}
+                    onClick={() => {
+                      setValtDatum(dag);
+                      setValdLucka(null);
+                    }}
+                    className={`px-3 py-1.5 rounded-md border text-sm capitalize ${
+                      valtDatum === dag
+                        ? 'border-happy bg-happy-light font-medium'
+                        : 'border-happy-light hover:bg-happy-light/50'
+                    }`}
+                  >
+                    {new Date(dag + 'T12:00:00').toLocaleDateString('sv-SE', {
+                      weekday: 'short',
+                      day: 'numeric',
+                      month: 'short',
+                    })}
+                  </button>
+                ))}
+              </div>
+
+              {valtDatum && (
+                laddarLuckor ? (
+                  <p className="text-sm text-happy-ink/60">Laddar tider…</p>
+                ) : (
+                  <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
+                    {luckor.map((l) => (
+                      <button
+                        key={l.id}
+                        onClick={() => {
+                          setValdLucka(l);
+                          setSteg(4);
+                        }}
+                        className={`text-sm py-2 rounded-md border ${
+                          valdLucka?.id === l.id
+                            ? 'border-happy bg-happy-light'
+                            : 'border-happy-light hover:bg-happy-light/50'
+                        }`}
+                      >
+                        {new Date(l.start).toLocaleTimeString('sv-SE', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </button>
+                    ))}
+                  </div>
+                )
+              )}
+            </>
           )}
         </div>
       )}

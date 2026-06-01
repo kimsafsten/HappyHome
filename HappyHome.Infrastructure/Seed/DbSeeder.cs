@@ -114,32 +114,40 @@ public static class DbSeeder
         db.Klienter.AddRange(klienter);
         db.SaveChanges();
 
-        var veckansMåndag = NästaVeckansMåndag();
+        // Skapa tidsluckor för kommande 3 veckor (måndag–fredag).
+        // Varje terapeut får 3 tider per dag: 09:00, 11:00 och 14:00.
+        // Det ger 5 terapeuter × 3 tider × 15 dagar = 225 luckor, alla inledningsvis Ledig.
+        var startMåndag = NästaMåndag();
+        var tidpunkter = new[] { 9, 11, 14 };
         var luckor = new List<Tidslucka>();
-        var luckaIndex = 0;
 
-        for (var dag = 0; dag < 5; dag++)
+        for (var vecka = 0; vecka < 3; vecka++)
         {
-            for (var terapeutIdx = 0; terapeutIdx < terapeuter.Count; terapeutIdx++)
+            for (var dag = 0; dag < 5; dag++)
             {
-                if (luckaIndex >= 20) break;
-
-                var start = veckansMåndag.AddDays(dag).AddHours(9 + (luckaIndex % 4));
-                luckor.Add(new Tidslucka
+                var datum = startMåndag.AddDays(vecka * 7 + dag);
+                foreach (var terapeut in terapeuter)
                 {
-                    TerapeutId = terapeuter[terapeutIdx].Id,
-                    Start = start,
-                    Slut = start.AddHours(1),
-                    Status = TidsluckaStatus.Ledig,
-                    Skapad = nu
-                });
-                luckaIndex++;
+                    foreach (var timme in tidpunkter)
+                    {
+                        var start = datum.AddHours(timme);
+                        luckor.Add(new Tidslucka
+                        {
+                            TerapeutId = terapeut.Id,
+                            Start = start,
+                            Slut = start.AddHours(1),
+                            Status = TidsluckaStatus.Ledig,
+                            Skapad = nu
+                        });
+                    }
+                }
             }
         }
 
         db.Tidsluckor.AddRange(luckor);
         db.SaveChanges();
 
+        // Boka de 10 första luckor (spridda bland terapeuter) för att visa blandad status.
         var bokningsLuckor = luckor.Take(10).ToList();
         var bokningar = new List<Bokning>();
 
@@ -246,12 +254,12 @@ public static class DbSeeder
             ["Användare"] = await db.Användare.CountAsync(ct)
         };
 
-    private static DateTime NästaVeckansMåndag()
+    // Returnerar närmaste kommande måndag (eller idag om det redan är måndag).
+    private static DateTime NästaMåndag()
     {
         var idag = DateTime.Today;
-        var dagarTillNästaMåndag = ((int)DayOfWeek.Monday - (int)idag.DayOfWeek + 7) % 7;
-        if (dagarTillNästaMåndag == 0) dagarTillNästaMåndag = 7;
-        return idag.AddDays(dagarTillNästaMåndag);
+        var dagarTillMåndag = ((int)DayOfWeek.Monday - (int)idag.DayOfWeek + 7) % 7;
+        return idag.AddDays(dagarTillMåndag);
     }
 
     private static string GenereraPersonnummer(DateTime födelsedatum, Faker faker)

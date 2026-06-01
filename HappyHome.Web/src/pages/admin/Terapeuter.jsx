@@ -23,6 +23,8 @@ export default function Terapeuter() {
 
   const [öppen, setÖppen] = useState(false);
   const [form, setForm] = useState(tomTerapeut);
+  // Filterstate för filtrering av specialitet
+  const [filterSpec, setFilterSpec] = useState(''); // tom sträng = ingen filtrering
 
   const skapa = useMutation({
     mutationFn: terapeutApi.skapa,
@@ -46,6 +48,47 @@ export default function Terapeuter() {
         : [...f.specialiseringar, typ],
     }));
 
+  // Filter terapeuter according to filterSpec
+  const filtreradeTerapeuter = filterSpec
+    ? terapeuter.filter(
+        (t) => t.specialiseringar && t.specialiseringar.includes(filterSpec)
+      )
+    : terapeuter;
+
+  // ----------- Ny snyggare filterkomponent -----------
+  function FilterPills({ items, selected, onChange }) {
+    return (
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={`px-3 py-1 rounded-full text-sm border ${
+            selected === ''
+              ? 'bg-happy text-white border-happy'
+              : 'bg-white border-happy-light text-happy-ink/70 hover:border-happy'
+          } transition`}
+          onClick={() => onChange('')}
+        >
+          Alla
+        </button>
+        {items.map((item) => (
+          <button
+            type="button"
+            key={item}
+            className={`px-3 py-1 rounded-full text-sm border ${
+              selected === item
+                ? 'bg-happy text-white border-happy'
+                : 'bg-white border-happy-light text-happy-ink/70 hover:border-happy'
+            } transition`}
+            onClick={() => onChange(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  // ---------------------------------------------------
+
   return (
     <div className="grid lg:grid-cols-[1fr,360px] gap-6">
       <section>
@@ -57,6 +100,18 @@ export default function Terapeuter() {
           >
             {öppen ? 'Stäng' : 'Lägg till'}
           </button>
+        </div>
+
+        {/* Snyggare filter: använder "pill"-style knappar i stället för dropdown */}
+        <div className="flex flex-col gap-1 mb-3">
+          <label className="text-sm text-happy-ink/80 mb-1">
+            Filtrera på specialisering:
+          </label>
+          <FilterPills
+            items={allaTerapiTyper}
+            selected={filterSpec}
+            onChange={setFilterSpec}
+          />
         </div>
 
         {isLoading && <p className="text-happy-ink/60">Laddar…</p>}
@@ -71,7 +126,7 @@ export default function Terapeuter() {
             </tr>
           </thead>
           <tbody className="text-sm">
-            {terapeuter.map((t) => (
+            {filtreradeTerapeuter.map((t) => (
               <tr key={t.id} className="border-t border-happy-light">
                 <td className="px-3 py-2 text-happy-ink">
                   {t.förnamn} {t.efternamn}

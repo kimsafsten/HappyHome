@@ -18,7 +18,7 @@ public class BokningController : ControllerBase
     [HttpGet("klient/{klientId:int}")]
     public async Task<ActionResult<IEnumerable<Bokning>>> ForKlient(int klientId)
         => await _db.Bokningar.AsNoTracking()
-            .Include(b => b.Tidslucka)
+            .Include(b => b.Tidslucka).ThenInclude(t => t!.Terapeut)
             .Where(b => b.KlientId == klientId)
             .OrderByDescending(b => b.Tidslucka!.Start)
             .ToListAsync();
@@ -37,7 +37,7 @@ public class BokningController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Bokning>> GetEn(int id)
     {
-        var b = await _db.Bokningar.Include(x => x.Tidslucka).FirstOrDefaultAsync(x => x.Id == id);
+        var b = await _db.Bokningar.Include(x => x.Tidslucka).ThenInclude(t => t!.Terapeut).FirstOrDefaultAsync(x => x.Id == id);
         return b is null ? NotFound() : b;
     }
 
@@ -84,7 +84,6 @@ public class BokningController : ControllerBase
             Skapad = DateTime.UtcNow
         };
 
-        lucka.Status = TidsluckaStatus.Bokad;
         _db.Bokningar.Add(bokning);
         await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetEn), new { id = bokning.Id }, bokning);

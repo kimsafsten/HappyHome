@@ -7,6 +7,7 @@ import NoAccess from './pages/NoAccess';
 import Login from './pages/auth/Login';
 import MinaBokningar from './pages/klient/MinaBokningar';
 import Boka from './pages/klient/Boka';
+import BokningBekraftad from './pages/klient/BokningBekraftad';
 import MinJournal from './pages/klient/MinJournal';
 import MinaPatienter from './pages/terapeut/MinaPatienter';
 import Konsultation from './pages/terapeut/Konsultation';
@@ -39,6 +40,7 @@ export default function App() {
             {/* Klient */}
             <Route path="mina-bokningar" element={<KlientRoute><MinaBokningar /></KlientRoute>} />
             <Route path="boka" element={<KlientRoute><Boka /></KlientRoute>} />
+            <Route path="bokning-bekraftad/:bokningId" element={<KlientRoute><BokningBekraftad /></KlientRoute>} />
             <Route path="min-journal" element={<KlientRoute><MinJournal /></KlientRoute>} />
 
             {/* Terapeut */}
